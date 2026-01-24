@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mongo:7
+    container_name: media-scraper-db
+    env_file:
+      - .env
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: media-scraper-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: media-scraper-be
+    env_file:
+      - .env
+    ports:
+      - "5005:5005"
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./src:/app/src
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./tsconfig.build.json:/app/tsconfig.build.json
+      - /app/node_modules
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: media-scraper-worker
+    env_file:
+      - .env
+    command: yarn worker:dev
+    depends_on:
+      - db
+      - redis
+      - api
+    volumes:
+      - ./src:/app/src
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./tsconfig.build.json:/app/tsconfig.build.json
+      - /app/node_modules
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  redis_data:

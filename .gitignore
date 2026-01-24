@@ -1,0 +1,19 @@
+.DS_Store
+node_modules
+dist
+coverage
+tmp
+
+.env
+.env.*
+!.env.example
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+logs
+
+# Load test files
+job-ids.json
