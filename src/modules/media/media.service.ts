@@ -36,7 +36,11 @@ export class MediaService {
     }
 
     if (search) {
-      queryFilter.$text = { $search: search };
+      queryFilter.$or = [
+        { url: { $regex: search, $options: 'i' } },
+        { sourceUrl: { $regex: search, $options: 'i' } },
+        { 'metadata.title': { $regex: search, $options: 'i' } },
+      ];
     }
 
     if (fromDate || toDate) {
@@ -116,7 +120,11 @@ export class MediaService {
     }
 
     if (search) {
-      queryFilter.$text = { $search: search };
+      queryFilter.$or = [
+        { url: { $regex: search, $options: 'i' } },
+        { sourceUrl: { $regex: search, $options: 'i' } },
+        { 'metadata.title': { $regex: search, $options: 'i' } },
+      ];
     }
 
     if (fromDate || toDate) {
